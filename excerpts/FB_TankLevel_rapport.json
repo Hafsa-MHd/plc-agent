@@ -1,0 +1,31 @@
+{
+  "iterations": 2,
+  "score_conformite": 100.0,
+  "regles_evaluees": 10,
+  "violations_restantes": [],
+  "historique": [
+    [
+      {
+        "id": "R02",
+        "severity": "erreur",
+        "message": "Symbole non déclaré : i_unknown."
+      },
+      {
+        "id": "R03",
+        "severity": "avertissement",
+        "message": "Déclaration inutilisée : t_low."
+      },
+      {
+        "id": "R05",
+        "severity": "avertissement",
+        "message": "Métadonnées incomplètes dans le commentaire initial."
+      },
+      {
+        "id": "R06",
+        "severity": "erreur",
+        "message": "Littéral numérique en dehors de VAR CONSTANT."
+      }
+    ],
+    []
+  ]
+}

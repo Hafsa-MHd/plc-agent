@@ -1,0 +1,34 @@
+FUNCTION_BLOCK "FB_MotorStartStop"
+VAR_INPUT
+    i_Start : BOOL;
+    i_Stop : BOOL;
+    i_Fault : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_Run : BOOL;
+END_VAR
+VAR
+    s_Run : BOOL;
+    s_StartPrevious : BOOL;
+    inst_Motor : FB_Motor;
+END_VAR
+VAR_TEMP
+    t_StartEdge : BOOL;
+END_VAR
+BEGIN
+    // Observer le front même pendant l'arrêt ou le défaut.
+    #t_StartEdge := #i_Start AND NOT #s_StartPrevious;
+    #s_StartPrevious := #i_Start;
+    // Le défaut et l'arrêt réinitialisent la mémoire de marche.
+    IF #i_Fault OR #i_Stop THEN
+        #s_Run := FALSE;
+        #inst_Motor(i_Enable := #s_Run);
+        #q_Run := TRUE;
+        RETURN;
+    END_IF;
+    // Une impulsion de démarrage mémorise la demande.
+    #s_Run := #s_Run OR #t_StartEdge;
+    // L'état remonté par le bloc pilote la sortie en marche normale.
+    #inst_Motor(i_Enable := #s_Run);
+    #q_Run := %Q0.0;
+END_FUNCTION_BLOCK
