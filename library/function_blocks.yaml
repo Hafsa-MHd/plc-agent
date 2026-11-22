@@ -1,0 +1,13 @@
+blocks:
+  FB_Motor:
+    description: Modèle fictif de commande moteur avec verrouillage.
+    inputs: {i_Enable: BOOL}
+    outputs: {q_Running: BOOL}
+  FB_Valve:
+    description: Modèle fictif de commande de vanne.
+    inputs: {i_Open: BOOL}
+    outputs: {q_Open: BOOL}
+  FB_Alarm:
+    description: Modèle fictif de signalisation.
+    inputs: {i_Trigger: BOOL}
+    outputs: {q_Active: BOOL}

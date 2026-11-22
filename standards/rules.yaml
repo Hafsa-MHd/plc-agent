@@ -1,0 +1,32 @@
+max_line_length: 100
+rules:
+  - id: R01
+    severity: erreur
+    description: Préfixes i_, q_, s_/t_, FB_ et inst_.
+  - id: R02
+    severity: erreur
+    description: Déclarer les variables utilisées.
+  - id: R03
+    severity: avertissement
+    description: Utiliser les variables déclarées.
+  - id: R04
+    severity: erreur
+    description: Utiliser des symboles sans adresses absolues.
+  - id: R05
+    severity: avertissement
+    description: Indiquer auteur, date, description et version dans le commentaire initial.
+  - id: R06
+    severity: erreur
+    description: Déclarer les valeurs numériques dans VAR CONSTANT.
+  - id: R07
+    severity: erreur
+    description: Affecter chaque sortie sur tous les chemins.
+  - id: R08
+    severity: erreur
+    description: Donner la priorité au défaut ou à l’arrêt d’urgence.
+  - id: R09
+    severity: erreur
+    description: Se limiter aux blocs autorisés de la bibliothèque.
+  - id: R10
+    severity: avertissement
+    description: Limiter les lignes à 100 caractères et commenter au moins une ligne sur dix.
