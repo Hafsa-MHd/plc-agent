@@ -1,0 +1,31 @@
+{
+  "iterations": 2,
+  "score_conformite": 100.0,
+  "regles_evaluees": 10,
+  "violations_restantes": [],
+  "historique": [
+    [
+      {
+        "id": "R02",
+        "severity": "erreur",
+        "message": "Identifiant non reconnu : Q0."
+      },
+      {
+        "id": "R04",
+        "severity": "erreur",
+        "message": "Adresse automate absolue dans le corps."
+      },
+      {
+        "id": "R05",
+        "severity": "avertissement",
+        "message": "Métadonnées incomplètes dans le commentaire initial."
+      },
+      {
+        "id": "R08",
+        "severity": "erreur",
+        "message": "Prévoir une garde prioritaire qui impose les états sûrs déclarés."
+      }
+    ],
+    []
+  ]
+}
