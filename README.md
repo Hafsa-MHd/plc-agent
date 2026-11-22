@@ -17,6 +17,17 @@ spécification YAML → génération SCL → audit → correction → documentat
 Entrée : un fichier YAML (entrées/sorties, logique, contraintes).  
 Sortie : un brouillon `.scl`, une documentation, une procédure d’essai et un rapport d’écarts.
 
+## Installation et utilisation
+
+```shell
+python -m pip install -e ".[dev]"
+plc-agent run specs/motor_startstop.yaml
+plc-agent run specs/tank_level.yaml
+python -m pytest
+```
+
+Le mode par défaut est hors ligne (MockLLM). Pour un backend Anthropic optionnel : `pip install -e ".[anthropic]"`, copier `.env.example` vers `.env`, renseigner la clé, puis `plc-agent run … --backend anthropic`.
+
 ## Avant / après — moteur (`FB_MotorStartStop`)
 
 Extraits issus des fichiers générés (pas de code inventé).
@@ -61,7 +72,7 @@ Cas d’essai concret (procédure générée) :
 
 ## Résultats d’exécution (MockLLM)
 
-Exécution hors ligne avec un MockLLM déterministe : premiers brouillons volontairement fautifs, puis correction.
+Exécution hors ligne avec un MockLLM déterministe : premiers brouillons volontairement fautifs, puis correction. Ces résultats testent la logique d’audit, pas un modèle de langage réel.
 
 | Exemple | Diagnostics 1er passage | Diagnostics 2e passage |
 | --- | ---: | ---: |
@@ -90,5 +101,7 @@ Fichiers sources des citations (générés, non inventés) :
 ## Limites
 
 - Bibliothèque de blocs fictive : à adapter avant compilation TIA Portal.
-- L’audit couvre un sous-ensemble SCL (déclarations, affectations, IF/ELSIF/ELSE, appels symboliques).
+- L’audit couvre un sous-ensemble SCL (déclarations, affectations, IF/ELSIF/ELSE, appels symboliques). Les structures non prises en charge pour le contrôle de chemins sont signalées par R07.
+- Les champs YAML facultatifs `interlocks` et `safe_outputs` indiquent les signaux à vérifier avec R08 ; sans eux, R08 s’appuie sur une heuristique de nommage.
 - Aucune validation sur équipement réel ; un arrêt d’urgence industriel exige une architecture de sécurité dédiée.
+- Les artefacts restent des brouillons : compilation et essais dans TIA Portal ou un simulateur adapté sont à faire séparément.
