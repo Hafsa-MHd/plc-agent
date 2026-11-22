@@ -1,0 +1,22 @@
+name: FB_MotorStartStop
+description: Maintenir la marche du moteur après une impulsion de démarrage.
+inputs:
+  - {name: i_Start, type: BOOL, address: Start}
+  - {name: i_Stop, type: BOOL, address: Stop}
+  - {name: i_Fault, type: BOOL, address: ThermalFault}
+outputs:
+  - {name: q_Run, type: BOOL, address: MotorRun}
+sequences:
+  - Seul un front montant de Start mémorise la marche. Un ordre Stop réinitialise la mémoire.
+  - Mémoriser Start à chaque cycle, même pendant un défaut ou un arrêt.
+safety:
+  - Le défaut thermique est prioritaire et réinitialise la marche.
+interlocks: [i_Fault]
+safe_outputs: {q_Run: false}
+blocks: [FB_Motor]
+tests:
+  - {initial: "Moteur arrêté, sans défaut", action: "Impulsion Start", expected: "q_Run = TRUE"}
+  - {initial: "Moteur en marche", action: "Stop et Start actifs", expected: "q_Run = FALSE"}
+  - {initial: "Moteur en marche", action: "Défaut thermique avec Start actif", expected: "q_Run = FALSE"}
+  - {initial: "Défaut actif, Start relâché", action: "Supprimer le défaut", expected: "q_Run reste FALSE"}
+  - {initial: "Défaut actif et Start maintenu à TRUE depuis le cycle précédent", action: "Supprimer le défaut sans relâcher Start", expected: "q_Run reste FALSE jusqu'à un nouveau front montant"}
