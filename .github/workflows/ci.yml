@@ -8,13 +8,17 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
+          cache: pip
 
       - name: Install
         run: |
@@ -25,7 +29,13 @@ jobs:
         run: ruff check .
 
       - name: Mypy
-        run: mypy src
+        run: mypy src tests
 
       - name: Pytest
         run: pytest -q
+
+      - name: Exemples de bout en bout
+        run: |
+          plc-agent run specs/motor_startstop.yaml
+          plc-agent run specs/tank_level.yaml
+          plc-agent fix exemples/FB_TankLevel_brouillon.scl --specification specs/tank_level.yaml --output output/tank_corrige.scl

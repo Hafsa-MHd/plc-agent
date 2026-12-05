@@ -3,7 +3,7 @@ from dataclasses import asdict
 from typing import TypedDict
 
 from .auditor import Rules
-from .fixer_loop import Run
+from .fixer import Run
 
 
 class Summary(TypedDict):
@@ -12,6 +12,7 @@ class Summary(TypedDict):
     regles_evaluees: int
     violations_restantes: list[dict[str, str]]
     historique: list[list[dict[str, str]]]
+    corrections: list[list[str]]
 
 
 def summarize(run: Run, rules: Rules) -> Summary:
@@ -22,6 +23,7 @@ def summarize(run: Run, rules: Rules) -> Summary:
         "iterations": len(run.history), "score_conformite": round(100 * (total - failed) / total, 2),
         "regles_evaluees": total, "violations_restantes": [asdict(v) for v in run.remaining],
         "historique": [[asdict(v) for v in iteration] for iteration in run.history],
+        "corrections": [list(fix) for fix in run.fixes],
     }
 
 
@@ -35,5 +37,11 @@ def markdown(summary: Summary) -> str:
         lines.extend(f"- {v['id']} ({v['severity']}) — {v['message']}" for v in findings)
         if not findings:
             lines.append("- Aucun écart détecté.")
+        if index <= len(summary["corrections"]):
+            lines.append("- Corrections automatiques : " + ", ".join(summary["corrections"][index - 1]))
+        lines.append("")
+    if summary["violations_restantes"]:
+        lines += ["## À corriger manuellement", ""]
+        lines.extend(sorted({f"- {v['id']} — {v['message']}" for v in summary["violations_restantes"]}))
         lines.append("")
     return "\n".join(lines)

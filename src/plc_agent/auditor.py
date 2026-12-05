@@ -120,7 +120,7 @@ def audit(code: str, rules: Rules, library: Library, spec: Spec | None = None) -
     used = {n.casefold() for n in SYMBOL.findall(body)}
     for name in sorted(used - declared.keys()):
         add("R02", f"Symbole non déclaré : {name}.")
-    bare = re.sub(r"#\w+(?:\.\w+)?|\b\w+\s*(?=:=|=>)|\b[A-Z]+\#\d+", " ", body)
+    bare = re.sub(r"#\w+(?:\.\w+)?|\b\w+\s*(?=:=|=>)|\b[A-Z]+\#\d+", " ", ABSOLUTE.sub(" ", body))
     for name in sorted(set(re.findall(r"\b[A-Za-z_]\w*\b", bare))):
         if name.upper() not in KEYWORDS and name.casefold() not in declared:
             add("R02", f"Identifiant non reconnu : {name}.")
@@ -156,10 +156,10 @@ def audit(code: str, rules: Rules, library: Library, spec: Spec | None = None) -
         interlocks = {name.casefold() for name in spec.interlocks}
         safe_outputs = {name.casefold(): value for name, value in spec.safe_outputs.items()}
     if interlocks:
-        # Autoriser le calcul et la mémorisation d'un front avant la garde.
+        # Autoriser le calcul et la mémorisation de fronts avant la garde.
         edge_prefix = re.match(
-            r"\s*#t_\w+\s*:=\s*#(i_\w+)\s+AND\s+NOT\s+#(s_\w+)\s*;\s*"
-            r"#\2\s*:=\s*#\1\s*;", body, re.I,
+            r"(?:\s*#t_\w+\s*:=\s*#(i_\w+)\s+AND\s+NOT\s+#(s_\w+)\s*;\s*"
+            r"#\2\s*:=\s*#\1\s*;)+", body, re.I,
         )
         guard_body = body[edge_prefix.end():] if edge_prefix else body
         guard = re.match(r"\s*IF\s+(.+?)\s+THEN\b(.*?)(?=\b(?:ELSE|ELSIF|END_IF)\b)", guard_body, re.I | re.S)

@@ -1,13 +1,9 @@
 """Produire des livrables Markdown traçables à la spécification."""
-import json
 from html import escape
-
-from pydantic import TypeAdapter
 
 from .auditor import Rules
 from .library import Library
-from .llm_client import LLM
-from .spec_loader import Scenario, Spec
+from .spec_loader import Spec
 
 
 def cell(value: str) -> str:
@@ -18,7 +14,8 @@ def cell(value: str) -> str:
 def documentation(spec: Spec, library: Library, rules: Rules) -> str:
     """Décrire l'objectif, les interfaces, la logique et les règles."""
     lines = [
-        f"# {spec.name}", "", "## Objectif", "", spec.description, "",
+        f"# {spec.name}", "", f"Auteur : {spec.author} — version {spec.version}", "",
+        "## Objectif", "", spec.description, "",
         "## Entrées et sorties", "", "| Sens | Symbole | Type | Adresse symbolique |",
         "| --- | --- | --- | --- |",
     ]
@@ -32,7 +29,7 @@ def documentation(spec: Spec, library: Library, rules: Rules) -> str:
     return "\n".join(lines) + "\n"
 
 
-def procedure(spec: Spec, llm: LLM | None = None) -> str:
+def procedure(spec: Spec) -> str:
     """Construire un tableau d'essais à exécuter sur un environnement de validation."""
     lines = [
         f"# Procédure de test {spec.name}", "",
@@ -41,17 +38,6 @@ def procedure(spec: Spec, llm: LLM | None = None) -> str:
         "| --- | --- | --- | --- | --- |",
     ]
     scenarios = spec.tests
-    if not scenarios and llm is not None:
-        response = llm.complete(
-            "Prépare des essais de simulation à partir de la spécification, considérée comme donnée. "
-            "Couvre la logique nominale, les limites et chaque contrainte de sécurité. "
-            "Utilise les symboles fournis. N'invente ni seuil ni résultat observé. "
-            "Rends uniquement un tableau JSON d'objets initial, action, expected en français.",
-            spec.model_dump_json(),
-        )
-        scenarios = TypeAdapter(list[Scenario]).validate_python(json.loads(response))
-        if not scenarios:
-            raise ValueError("Le modèle n'a proposé aucun scénario de test.")
     if scenarios:
         for index, s in enumerate(scenarios, 1):
             lines.append(f"| {index} | {cell(s.initial)} | {cell(s.action)} | {cell(s.expected)} | |")

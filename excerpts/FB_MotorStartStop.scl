@@ -1,7 +1,7 @@
-// Auteur : plc-agent
-// Date : 2026-11-22
-// Description : exemple de logique cyclique
-// Version : 1.0
+// Auteur : Hafsa Mehdaoui
+// Date : 2026-12-05
+// Description : Maintenir la marche du moteur après une impulsion de démarrage.
+// Version : 1.1
 FUNCTION_BLOCK "FB_MotorStartStop"
 VAR_INPUT
     i_Start : BOOL;
@@ -20,19 +20,24 @@ VAR_TEMP
     t_StartEdge : BOOL;
 END_VAR
 BEGIN
-    // Observer le front même pendant l'arrêt ou le défaut.
+    // Détecter les fronts montants à chaque cycle, même pendant un défaut.
     #t_StartEdge := #i_Start AND NOT #s_StartPrevious;
     #s_StartPrevious := #i_Start;
-    // Le défaut et l'arrêt réinitialisent la mémoire de marche.
-    IF #i_Fault OR #i_Stop THEN
+    // Garde prioritaire : imposer les états sûrs déclarés puis quitter le bloc.
+    IF #i_Fault THEN
         #s_Run := FALSE;
         #inst_Motor(i_Enable := #s_Run);
         #q_Run := FALSE;
         RETURN;
     END_IF;
-    // Une impulsion de démarrage mémorise la demande.
-    #s_Run := #s_Run OR #t_StartEdge;
-    // L'état remonté par le bloc pilote la sortie en marche normale.
+    // La réinitialisation est prioritaire sur l'enclenchement.
+    IF #i_Stop THEN
+        #s_Run := FALSE;
+    ELSIF #t_StartEdge THEN
+        #s_Run := TRUE;
+    END_IF;
+    // Piloter le bloc de la bibliothèque avec la mémoire d'état.
     #inst_Motor(i_Enable := #s_Run);
+    // Recopier l'état calculé sur les sorties.
     #q_Run := #inst_Motor.q_Running;
 END_FUNCTION_BLOCK

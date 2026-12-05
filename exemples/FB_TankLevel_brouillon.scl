@@ -1,0 +1,30 @@
+FUNCTION_BLOCK "FB_TankLevel"
+VAR_INPUT
+    i_Level : INT;
+    i_Fault : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_Open : BOOL;
+END_VAR
+VAR
+    s_Open : BOOL;
+    s_Counter : INT;
+    inst_Valve : FB_Valve;
+END_VAR
+BEGIN
+    // Le défaut capteur ferme la vanne.
+    IF #i_Fault THEN
+        #s_Open := FALSE;
+        #inst_Valve(i_Open := #s_Open);
+        #q_Open := FALSE;
+        RETURN;
+    END_IF;
+    // Seuils écrits en dur dans le corps.
+    IF #i_Level >= 70 THEN
+        #s_Open := FALSE;
+    ELSIF #i_Level <= 30 THEN
+        #s_Open := TRUE;
+    END_IF;
+    #inst_Valve(i_Open := #s_Open);
+    #q_Open := #inst_Valve.q_Open;
+END_FUNCTION_BLOCK

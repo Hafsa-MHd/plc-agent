@@ -1,5 +1,7 @@
 name: FB_TankLevel
 description: Commander une vanne de remplissage avec hystérésis.
+author: Hafsa Mehdaoui
+version: "1.1"
 inputs:
   - {name: i_Level, type: INT, address: TankLevel}
   - {name: i_Fault, type: BOOL, address: LevelSensorFault}
@@ -11,7 +13,14 @@ safety:
   - En cas de défaut capteur, fermer la vanne et réinitialiser la mémoire.
 interlocks: [i_Fault]
 safe_outputs: {q_Open: false}
+constants: {t_Low: 30, t_High: 70}
 blocks: [FB_Valve]
+logic:
+  memory: s_Open
+  set: i_Level <= t_Low
+  reset: i_Level >= t_High
+  actuator: {block: FB_Valve, instance: inst_Valve, input: i_Open}
+  outputs: {q_Open: inst_Valve.q_Open}
 tests:
   - {initial: "Vanne fermée, sans défaut", action: "Niveau = 30", expected: "q_Open = TRUE"}
   - {initial: "Vanne ouverte, sans défaut", action: "Niveau = 50", expected: "q_Open reste TRUE"}

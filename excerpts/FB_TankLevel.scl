@@ -1,0 +1,39 @@
+// Auteur : Hafsa Mehdaoui
+// Date : 2026-12-05
+// Description : Commander une vanne de remplissage avec hystérésis.
+// Version : 1.1
+FUNCTION_BLOCK "FB_TankLevel"
+VAR_INPUT
+    i_Level : INT;
+    i_Fault : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_Open : BOOL;
+END_VAR
+VAR
+    s_Open : BOOL;
+    inst_Valve : FB_Valve;
+END_VAR
+VAR CONSTANT
+    t_Low : INT := 30;
+    t_High : INT := 70;
+END_VAR
+BEGIN
+    // Garde prioritaire : imposer les états sûrs déclarés puis quitter le bloc.
+    IF #i_Fault THEN
+        #s_Open := FALSE;
+        #inst_Valve(i_Open := #s_Open);
+        #q_Open := FALSE;
+        RETURN;
+    END_IF;
+    // La réinitialisation est prioritaire sur l'enclenchement.
+    IF #i_Level >= #t_High THEN
+        #s_Open := FALSE;
+    ELSIF #i_Level <= #t_Low THEN
+        #s_Open := TRUE;
+    END_IF;
+    // Piloter le bloc de la bibliothèque avec la mémoire d'état.
+    #inst_Valve(i_Open := #s_Open);
+    // Recopier l'état calculé sur les sorties.
+    #q_Open := #inst_Valve.q_Open;
+END_FUNCTION_BLOCK

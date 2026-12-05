@@ -3,11 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "plc-agent"
-version = "0.1.0"
+version = "0.2.0"
+description = "Génération déterministe, audit et correction de blocs SCL Siemens à partir de spécifications YAML."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Hafsa Mehdaoui" }]
 requires-python = ">=3.11"
-dependencies = ["typer>=0.12", "pydantic>=2", "PyYAML>=6", "python-dotenv>=1"]
+dependencies = ["typer>=0.12", "pydantic>=2", "PyYAML>=6"]
 [project.optional-dependencies]
-anthropic = ["anthropic>=0.40"]
 dev = ["pytest>=8", "ruff", "mypy", "types-PyYAML"]
 [project.scripts]
 plc-agent = "plc_agent.cli:app"

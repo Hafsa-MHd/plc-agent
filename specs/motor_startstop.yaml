@@ -1,5 +1,7 @@
 name: FB_MotorStartStop
 description: Maintenir la marche du moteur après une impulsion de démarrage.
+author: Hafsa Mehdaoui
+version: "1.1"
 inputs:
   - {name: i_Start, type: BOOL, address: Start}
   - {name: i_Stop, type: BOOL, address: Stop}
@@ -14,6 +16,12 @@ safety:
 interlocks: [i_Fault]
 safe_outputs: {q_Run: false}
 blocks: [FB_Motor]
+logic:
+  memory: s_Run
+  set: rising(i_Start)
+  reset: i_Stop
+  actuator: {block: FB_Motor, instance: inst_Motor, input: i_Enable}
+  outputs: {q_Run: inst_Motor.q_Running}
 tests:
   - {initial: "Moteur arrêté, sans défaut", action: "Impulsion Start", expected: "q_Run = TRUE"}
   - {initial: "Moteur en marche", action: "Stop et Start actifs", expected: "q_Run = FALSE"}

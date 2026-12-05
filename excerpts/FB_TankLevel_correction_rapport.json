@@ -6,14 +6,9 @@
   "historique": [
     [
       {
-        "id": "R02",
-        "severity": "erreur",
-        "message": "Symbole non déclaré : i_unknown."
-      },
-      {
         "id": "R03",
         "severity": "avertissement",
-        "message": "Déclaration inutilisée : t_low."
+        "message": "Déclaration inutilisée : s_counter."
       },
       {
         "id": "R05",
@@ -24,8 +19,20 @@
         "id": "R06",
         "severity": "erreur",
         "message": "Littéral numérique en dehors de VAR CONSTANT."
+      },
+      {
+        "id": "R10",
+        "severity": "avertissement",
+        "message": "Ajouter des commentaires pour atteindre une ligne sur dix."
       }
     ],
     []
+  ],
+  "corrections": [
+    [
+      "R03",
+      "R05",
+      "R06"
+    ]
   ]
 }
