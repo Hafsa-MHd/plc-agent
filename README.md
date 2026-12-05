@@ -2,8 +2,6 @@
 
 Prototype Python qui transforme une spécification YAML en brouillon de code SCL Siemens. Le pipeline vérifie dix règles de programmation, renvoie les écarts au modèle pour une nouvelle génération et produit une documentation ainsi qu’une procédure d’essai en simulation.
 
-Prototype développé avec assistance IA.
-
 ## Problème
 
 Comment accélérer un premier brouillon d’automate tout en rendant sa revue traçable ?
