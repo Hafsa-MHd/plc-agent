@@ -34,7 +34,7 @@ Les options `--library` et `--rules` permettent dâ€™utiliser une autre bibliothÃ
 python -m pip install -e ".[dev]"
 plc-agent run specs/motor_startstop.yaml
 plc-agent run specs/tank_level.yaml
-plc-agent fix exemples/FB_TankLevel_brouillon.scl --specification specs/tank_level.yaml
+plc-agent fix exemples/FB_TankLevel_brouillon.scl --specification specs/tank_level.yaml --auteur "Hafsa Mehdaoui"
 python -m pytest
 ```
 
